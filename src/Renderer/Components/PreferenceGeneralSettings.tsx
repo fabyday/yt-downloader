@@ -109,7 +109,7 @@ export function PreferenceGeneralSettings({
     { value: "youtube-copy", label: t("preset.youtubeCopy.name") },
     { value: "h264-mp4", label: "H.264 MP4" },
     { value: "premiere-prores", label: "Premiere ProRes 422 HQ" },
-    { value: "davinci-dnxhr", label: "DaVinci DNxHR HQX" },
+    { value: "davinci-dnxhr", label: "DaVinci DNxHR HQX + PCM (Large)" },
     ...EXTRA_PRESETS.map((preset) => ({
       value: preset.id,
       label: preset.name,

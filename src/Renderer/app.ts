@@ -129,7 +129,9 @@ interface RendererState {
 const OUTPUT_PRESETS: OutputPreset[] = [
   ...EXTRA_PRESETS.map(preset => ({ id: preset.id, nameKey: null, fallbackName: preset.name,
     extension: preset.extension, container: preset.extension.toUpperCase(), videoKey: null,
-    fallbackVideo: preset.args.join(" "), audioKey: null, fallbackAudio: "", targetKey: "encoding.output" })),
+    fallbackVideo: preset.id === "davinci-h264-aac" ? "H.264 High · 8-bit 4:2:0 · CRF 20" : preset.args.join(" "),
+    audioKey: null, fallbackAudio: preset.id === "davinci-h264-aac" ? "AAC-LC · 256 kbps · 48 kHz · Stereo" : "",
+    targetKey: preset.id === "davinci-h264-aac" ? "preset.davinciCompressed.target" : "encoding.output" })),
   {
     id: "youtube-copy",
     nameKey: "preset.youtubeCopy.name",
@@ -169,7 +171,7 @@ const OUTPUT_PRESETS: OutputPreset[] = [
   {
     id: "davinci-dnxhr",
     nameKey: null,
-    fallbackName: "DaVinci DNxHR HQX",
+    fallbackName: "DaVinci DNxHR HQX + PCM (Large)",
     extension: "mov",
     container: "MOV",
     videoKey: null,
@@ -411,6 +413,14 @@ function bindEvents() {
     seekRelative(state.preferences.seekLargeSeconds),
   );
   elements.timelineInput.addEventListener("pointerdown", beginTimelineAreaDrag);
+  elements.timelineSurface.addEventListener("pointerdown", event => {
+    if (event.ctrlKey && !event.altKey && !event.metaKey &&
+      !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+      // Capture before selector/ruler handlers: Ctrl always drags from the
+      // current playhead without jumping to the pointer's starting position.
+      beginTimelinePositionDrag(event);
+    }
+  }, { capture: true });
   elements.timelineInteractionArea.addEventListener("pointerdown", beginTimelineAreaDrag);
   elements.timelineInteractionArea.addEventListener("pointermove", event => {
     if (state.timelineInteraction !== null) return;
@@ -1583,6 +1593,14 @@ function updateTimelineZoomHint(altPressed: boolean): void {
 
 function handleTimelineWheel(event: WheelEvent): void {
   updateTimelineZoomHint(event.altKey);
+  if (event.ctrlKey && !event.altKey && !event.metaKey && state.playerReady && state.duration > 0 &&
+    state.timelineInteraction === null && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+    event.preventDefault();
+    event.stopPropagation();
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (delta !== 0) seekRelative(Math.sign(delta) * state.preferences.seekSmallSeconds);
+    return;
+  }
   if (!event.altKey || state.duration <= 0) {
     return;
   }

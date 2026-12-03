@@ -9,6 +9,17 @@ const {execFileSync}=require('node:child_process');
 const {movePlayhead}=require('../src/Shared/selectionMode.ts');
 const {parseCustomArgs,customEncodingPreset,EXTRA_PRESETS,PRESET_OPTIONS}=require('../src/Shared/encoding.ts');
 const {normalizeDownloadRequest,buildFfmpegArgs}=require('../src/Worker/DownloadEngine.ts');
+test('compressed Resolve preset persists and resolves to H.264 8-bit + AAC, retaining HQX separately',()=>{
+  const {normalizeAppPreferences}=require('../src/Shared/preferences.ts');
+  const id='davinci-h264-aac';
+  assert.equal(normalizeAppPreferences({defaultEncodingPreset:id}).defaultEncodingPreset,id);
+  const request=normalizeDownloadRequest({url:'https://www.youtube.com/watch?v=fixture',segments:[{start:0,end:1}],encodingPreset:id});
+  assert.equal(request.encodingPreset.extension,'mp4');
+  const args=request.encodingPreset.args;
+  for(const [flag,value] of [['-c:v','libx264'],['-pix_fmt','yuv420p'],['-c:a','aac'],['-profile:a','aac_low'],['-b:a','256k'],['-ac','2']]) assert.equal(args[args.indexOf(flag)+1],value);
+  assert.ok(!args.includes('pcm_s16le'));
+  assert.match(PRESET_OPTIONS['davinci-dnxhr'],/dnxhr_hqx.*pcm_s16le/);
+});
 test('all three modes, directional boundary following and media limits',()=>{
   assert.deepEqual(movePlayhead('clamp',5,100,20,40),{time:20,start:20,end:40});
   assert.deepEqual(movePlayhead('clamp',50,100,20,40),{time:40,start:20,end:40});
@@ -44,6 +55,11 @@ test('bundled FFmpeg produces every additional preset and a manual output from s
       const args=buildFfmpegArgs({encodingPreset:preset,inputPath:source,outputPath:output,start:0,duration:0.2});
       execFileSync(binary,args,{timeout:30000,stdio:'pipe'});
       assert.ok((await fs.stat(output)).size>0,preset.id);
+      if(preset.id==='davinci-h264-aac'){
+        const diagnostics=execFileSync(binary,['-hide_banner','-i',output,'-map','0:v:0','-map','0:a:0','-f','null','-'],{timeout:30000,stdio:['ignore','pipe','pipe']});
+        // Successful decoding with both maps also verifies audio is present.
+        assert.ok(diagnostics instanceof Buffer);
+      }
     }
   }finally{await fs.rm(dir,{recursive:true,force:true});}
 });

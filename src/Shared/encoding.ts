@@ -1,4 +1,5 @@
 export const EXTRA_PRESETS = [
+  { id: "davinci-h264-aac", name: "DaVinci · H.264 + AAC MP4 (Windows/macOS)", extension: "mp4", args: ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-pix_fmt", "yuv420p", "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart"] },
   { id: "h265-mp4", name: "H.265 / HEVC MP4", extension: "mp4", args: ["-c:v", "libx265", "-crf", "24", "-preset", "fast", "-tag:v", "hvc1", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"] },
   { id: "vp9-webm", name: "VP9 / Opus WebM", extension: "webm", args: ["-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0", "-c:a", "libopus", "-b:a", "160k"] },
   { id: "ffv1-mkv", name: "FFV1 / FLAC · Lossless MKV", extension: "mkv", args: ["-c:v", "ffv1", "-level", "3", "-c:a", "flac"] },

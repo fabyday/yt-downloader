@@ -1,4 +1,5 @@
 {
+  "preset.davinciCompressed.target": "Space-saving preset for Resolve on Windows/macOS. Lossy H.264 8-bit + stereo AAC; seeking may be slower than HQX. Not intended to preserve HDR color or for Linux Resolve.",
   "integration.dev.automatic": "Automatic connection",
   "integration.dev.help": "Automatically finds a running compatible host. New connections require permission approval; you can also connect manually.",
   "integration.dev.connect": "Connect manually",
@@ -221,7 +222,7 @@
   "timeline.position": "Playback position",
   "timeline.ruler": "Time ruler",
   "timeline.dragRuler": "Drag the time ruler to change the playback position",
-  "timeline.zoomHint": "Alt + wheel to zoom",
+  "timeline.zoomHint": "Alt + wheel: zoom · Ctrl + wheel/drag: seek",
   "timeline.zoomIn": "Zoom in timeline",
   "timeline.zoomOut": "Zoom out timeline",
   "timeline.zoomReset": "Reset timeline zoom",

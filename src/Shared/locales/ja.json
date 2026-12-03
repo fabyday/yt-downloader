@@ -1,4 +1,5 @@
 {
+  "preset.davinciCompressed.target": "Windows/macOS Resolve向けの容量節約プリセット。非可逆圧縮のH.264 8-bit + AACステレオです。HQXよりシークが遅い場合があります。HDR色の保持やLinux Resolve向けではありません。",
   "integration.dev.automatic": "自動接続",
   "integration.dev.help": "実行中の対応アプリを自動検出します。新しい接続には権限の承認が必要です。手動でも接続できます。",
   "integration.dev.connect": "手動接続",
@@ -221,7 +222,7 @@
   "timeline.position": "再生位置",
   "timeline.ruler": "時間ルーラー",
   "timeline.dragRuler": "時間ルーラーをドラッグして再生位置を変更",
-  "timeline.zoomHint": "Alt + ホイールで拡大・縮小",
+  "timeline.zoomHint": "Alt + ホイール: 拡大・縮小 · Ctrl + ホイール/ドラッグ: 再生位置を移動",
   "timeline.zoomIn": "タイムラインを拡大",
   "timeline.zoomOut": "タイムラインを縮小",
   "timeline.zoomReset": "タイムラインの倍率をリセット",

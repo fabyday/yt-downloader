@@ -142,7 +142,7 @@ const ENCODING_PRESETS: Record<string, EncodingPreset> = {
   },
   "davinci-dnxhr": {
     id: "davinci-dnxhr",
-    fallbackLabel: "DaVinci DNxHR HQX",
+    fallbackLabel: "DaVinci DNxHR HQX + PCM (Large)",
     extension: "mov",
     args: [
       "-c:v",

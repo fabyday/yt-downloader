@@ -1,4 +1,5 @@
 {
+  "preset.davinciCompressed.target": "Windows/macOS Resolve용 용량 절약 프리셋. 손실 압축 H.264 8-bit + AAC 스테레오입니다. HQX보다 편집 탐색이 느릴 수 있으며 HDR 색상 보존용이 아닙니다. Linux Resolve용은 아닙니다.",
   "integration.dev.automatic": "자동 연결",
   "integration.dev.help": "실행 중인 호환 앱을 자동으로 찾습니다. 새 연결은 권한 승인이 필요하며 수동으로 연결할 수도 있습니다.",
   "integration.dev.connect": "수동 연결",
@@ -221,7 +222,7 @@
   "timeline.position": "재생 위치",
   "timeline.ruler": "시간 눈금",
   "timeline.dragRuler": "시간 눈금을 드래그하여 재생 위치 변경",
-  "timeline.zoomHint": "Alt + 휠로 확대·축소",
+  "timeline.zoomHint": "Alt + 휠: 확대·축소 · Ctrl + 휠/드래그: 재생 위치 이동",
   "timeline.zoomIn": "타임라인 확대",
   "timeline.zoomOut": "타임라인 축소",
   "timeline.zoomReset": "타임라인 배율 초기화",
