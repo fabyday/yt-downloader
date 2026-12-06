@@ -1629,6 +1629,9 @@ body[data-view="queue"] {
 }
 
 .progress-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   min-height: 20px;
   min-width: 0;
   max-width: 100%;
@@ -1640,6 +1643,7 @@ body[data-view="queue"] {
 }
 
 .log-output {
+  overscroll-behavior: contain;
   overflow-x: auto;
   overflow-y: auto;
   min-width: 0;
@@ -2829,6 +2833,7 @@ body {
 body[data-view="queue"] {
   min-width: 820px;
   min-height: 520px;
+  overflow: hidden;
 }
 
 .queue-window-shell {

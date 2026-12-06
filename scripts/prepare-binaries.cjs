@@ -13,12 +13,20 @@ async function hash(file) {
   for await (const chunk of createReadStream(file)) digest.update(chunk);
   return digest.digest('hex');
 }
-async function download(source, cache, request) {
+async function download(source, cache, request, mirror = process.env.KAWAI_BINARY_MIRROR) {
   const file = path.join(cache, source.sha256);
   try { if (await hash(file) === source.sha256) return file; } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  console.log(`Downloading ${source.url}`);
-  const response = await request(source.url, { signal: AbortSignal.timeout(300000) });
-  if (!response.ok || !response.body) throw new Error(`Download failed (${response.status}): ${source.url}`);
+  // A mirror stores exact, unmodified assets under their SHA-256 names.
+  // Never silently switch to latest or relax verification when an asset disappears.
+  const url = mirror ? new URL(source.sha256, mirror.replace(/\/?$/, '/')).href : source.url;
+  if (new URL(url).protocol !== 'https:') throw new Error('Binary download requires HTTPS');
+  console.log(`Downloading ${url}`);
+  const response = await request(url, { signal: AbortSignal.timeout(300000) });
+  if (!response.ok || !response.body) {
+    const hint = response.status === 404 || response.status === 410
+      ? ' Pinned asset is unavailable. Update URL and SHA-256 together in scripts/binary-sources.json, or configure KAWAI_BINARY_MIRROR with the exact verified assets.' : '';
+    throw new Error(`Download failed (${response.status}): ${url}.${hint}`);
+  }
   const partial = `${file}.${crypto.randomUUID()}.part`;
   try {
     await pipeline(Readable.fromWeb(response.body), createWriteStream(partial, { flags: 'wx' }));
@@ -127,7 +135,7 @@ async function prepareBinaries({ platform, arch }, configuration = {}) {
   console.log(`Verified native binaries: ${target}`);
   return output;
 }
-module.exports = { prepareBinaries };
+module.exports = { prepareBinaries, download };
 if (require.main === module) {
   const { parseOptions } = require('./build.cjs');
   prepareBinaries(parseOptions(process.argv.slice(2))).catch(error => { console.error(error); process.exitCode = 1; });

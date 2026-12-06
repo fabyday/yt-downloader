@@ -7,8 +7,8 @@
   "ffmpeg": {
     "darwin-x64": { "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-x64", "sha256": "ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894" },
     "darwin-arm64": { "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64", "sha256": "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584" },
-    "win32-x64": { "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-10-11-18-51/ffmpeg-N-127371-gd9242028a6-win64-gpl.zip", "sha256": "8e730c0127962329c8744e41d6a6fd706444630192c8df7193705fb2ffd917e6", "archive": "zip" },
-    "win32-arm64": { "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-10-11-18-51/ffmpeg-N-127371-gd9242028a6-winarm64-gpl.zip", "sha256": "9c2e8334e140f0253db56249bba4e4248f93f5d03f1c14f6244447e39b44166a", "archive": "zip" }
+    "win32-x64": { "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-05-21-11/ffmpeg-N-128448-g0f3d20ebf6-win64-gpl.zip", "sha256": "667de209308a69cc21550e72a7ec3919b943d10b81a79ca768c18f06905bb6a6", "archive": "zip" },
+    "win32-arm64": { "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-05-21-11/ffmpeg-N-128448-g0f3d20ebf6-winarm64-gpl.zip", "sha256": "934b6cc00e63157943e39bf87875b9600eb5e500d7dbb29e5263a8a64dbc7180", "archive": "zip" }
   },
   "ffmpeg-notices": {
     "darwin-x64": [

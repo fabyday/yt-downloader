@@ -2,6 +2,7 @@ import type {
   DownloadQueueItem,
   DownloadQueueStatus,
 } from "../Shared/types";
+import { boundQueueLogs } from "../Shared/queueLogs";
 import {
   LOCALE_CHANGE_EVENT,
   translate as t,
@@ -24,6 +25,8 @@ let queueItems: DownloadQueueItem[] = [];
 let lastOutputPath: string | null = null;
 let selectedItemIds = new Set<string>();
 let elements: QueueWindowElements;
+let displayedLogItemId: string | null = null;
+let displayedLog = "";
 
 export async function initializeQueueWindow(): Promise<void> {
   elements = collectElements();
@@ -167,15 +170,26 @@ function renderActiveProgress(): void {
     setProgress(0);
     elements.progressLabel.textContent = t("status.idle");
     elements.logOutput.textContent = "";
+    displayedLog = "";
+    displayedLogItemId = null;
     elements.openOutputButton.disabled = true;
     lastOutputPath = null;
     return;
   }
 
   setProgress(item.progress);
-  elements.progressLabel.textContent = item.message || getQueueStatusLabel(item.status);
-  elements.logOutput.textContent = item.log.join("\n");
-  elements.logOutput.scrollTop = elements.logOutput.scrollHeight;
+  // Keep long process output in the bounded log, not in the auto-sized heading.
+  elements.progressLabel.textContent = getQueueStatusLabel(item.status);
+  const log = boundQueueLogs(item.log).join("\n");
+  if (displayedLogItemId !== item.id || displayedLog !== log) {
+    const output = elements.logOutput;
+    const follow = displayedLogItemId !== item.id ||
+      output.scrollHeight - output.scrollTop - output.clientHeight < 32;
+    output.textContent = log;
+    if (follow) output.scrollTop = output.scrollHeight;
+    displayedLog = log;
+    displayedLogItemId = item.id;
+  }
   lastOutputPath = item.outputPath || item.outputPaths?.[0] || null;
   elements.openOutputButton.disabled = !lastOutputPath;
 }

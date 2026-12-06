@@ -177,6 +177,10 @@ export function setPresetFormats(
 }
 
 export function setQueueViewItems(items: readonly QueueViewItem[]): void {
+  if (items.length === snapshot.queueItems.length && items.every((item, index) => {
+    const previous = snapshot.queueItems[index];
+    return (Object.keys(item) as (keyof QueueViewItem)[]).every(key => item[key] === previous[key]);
+  })) return;
   updateSnapshot({ queueItems: items });
 }
 

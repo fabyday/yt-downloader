@@ -1,5 +1,23 @@
 # kawai-downloader
 
+### Pinned build binaries and mirrors
+
+`pnpm start` and `pnpm build` prepare binaries from the fixed URLs and SHA-256
+values in `scripts/binary-sources.json`. Removed upstream autobuild assets can
+return 404 on machines without a verified cache. Update the URL and official
+checksum together; never bypass verification or silently switch to `latest`.
+
+For durable hosting, upload the exact original assets to your own HTTPS server
+or release, using each asset's SHA-256 as its filename, then set
+`KAWAI_BINARY_MIRROR` to that directory URL. All uncached binaries and notices
+will be fetched from that mirror and checked against the same pinned hashes.
+Verified originals are retained under `.cache/build-binaries/downloads` with
+hash filenames. Preserve license notices and satisfy source-distribution
+requirements when mirroring FFmpeg. No external mirror is provisioned or
+uploaded by this repository change.
+
+Run download regression tests with `node --test tests/binary-download.test.cjs`.
+
 A desktop app for previewing videos, selecting precise time ranges, and downloading clips with yt-dlp on macOS and Windows.
 
 [한국어](Docs/READMEKR.MD)

@@ -8,7 +8,7 @@ import type {
 } from "../Shared/types";
 import { translate as t } from "../Shared/nodeI18n";
 
-const QUEUE_LOG_LIMIT = 120;
+import { boundQueueLogs, limitQueueText } from "../Shared/queueLogs";
 
 interface DownloadQueueServiceOptions {
   cancel: (jobId: string) => { canceled: boolean };
@@ -257,7 +257,7 @@ export class DownloadQueueService {
                   });
             appendLog(item, `[done] ${item.message}`);
           } else {
-            const message = result.error || t(item.payload.locale, "queue.message.failed");
+            const message = limitQueueText(result.error || t(item.payload.locale, "queue.message.failed"));
             item.status = "error";
             item.error = message;
             item.message = message;
@@ -270,7 +270,7 @@ export class DownloadQueueService {
             item.message = t(item.payload.locale, "queue.message.paused");
             appendLog(item, `[pause] ${item.message}`);
           } else {
-            const message = getErrorMessage(error) || t(item.payload.locale, "queue.message.failed");
+            const message = limitQueueText(getErrorMessage(error) || t(item.payload.locale, "queue.message.failed"));
             item.status = "error";
             item.error = message;
             item.message = message;
@@ -328,7 +328,7 @@ export class DownloadQueueService {
     }
 
     if (progress.message) {
-      item.message = progress.message;
+      item.message = limitQueueText(progress.message);
     }
     const logMessage = progress.logMessage ?? progress.message;
     if (logMessage) appendLog(item, `[${progress.stage || "progress"}] ${logMessage}`);
@@ -351,8 +351,12 @@ export class DownloadQueueService {
   }
 
   private publish(persistImmediately = true): void {
-    this.options.notify(this.getSnapshot());
     if (persistImmediately) {
+      if (this.persistTimer !== null) {
+        clearTimeout(this.persistTimer);
+        this.persistTimer = null;
+      }
+      this.options.notify(this.getSnapshot());
       void this.persist();
       return;
     }
@@ -360,6 +364,7 @@ export class DownloadQueueService {
     if (this.persistTimer === null) {
       this.persistTimer = setTimeout(() => {
         this.persistTimer = null;
+        this.options.notify(this.getSnapshot());
         void this.persist();
       }, 200);
     }
@@ -388,7 +393,9 @@ function normalizeIncomingItem(item: DownloadQueueItem): DownloadQueueItem {
     outputPaths: [...(item.outputPaths || [])],
     completedSegmentKeys: [...(item.completedSegmentKeys || [])],
     currentAttemptKeys: [],
-    log: [...(item.log || [])].slice(-QUEUE_LOG_LIMIT),
+    message: limitQueueText(item.message || ""),
+    error: item.error ? limitQueueText(item.error) : null,
+    log: boundQueueLogs(item.log || []),
   };
 }
 
@@ -503,7 +510,7 @@ function getCompletedProgress(item: DownloadQueueItem): number {
 }
 
 function appendLog(item: DownloadQueueItem, line: string): void {
-  item.log = [...item.log, line].slice(-QUEUE_LOG_LIMIT);
+  item.log = boundQueueLogs([...item.log, line]);
 }
 
 function clampProgress(value: number): number {
